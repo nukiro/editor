@@ -1,3 +1,5 @@
+pub mod panel;
+
 use std::collections::HashMap;
 
 use crate::workspace::{Workspace, WorkspaceID};
