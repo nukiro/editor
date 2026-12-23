@@ -4,6 +4,7 @@ pub mod action;
 use std::{collections::HashMap, io::stdout};
 use std::io::{Result, Write};
 
+use crate::terminal::render::Render;
 use crate::{editor::action::Action, logger::Logger, terminal::Terminal, workspace::{Workspace, WorkspaceID}};
 
 enum Environment {
@@ -22,7 +23,7 @@ impl Config {
 }
 
 #[derive(Debug)]
-struct Size {
+pub struct Size {
     width: u16,
     height: u16,
 }
@@ -51,7 +52,7 @@ impl Editor {
         let size = Size::from_tuple(Terminal::size()?);
         let logger = Logger::new(&config)?;
         let workspaces = HashMap::from(
-                [(WorkspaceID(0), Workspace::default(size.width, size.height))]
+                [(WorkspaceID(0), Workspace::default(size.width - 1, size.height - 1))]
             ); 
 
         Ok(Editor { 
@@ -63,20 +64,26 @@ impl Editor {
         })
     }
 
+    fn get_active_workspace(&self) -> &Workspace {
+        // Direct access (no get method) to the HashMap 
+        // as we know which workspace is active
+        &self.workspaces[&self.active]
+    }
+
     pub fn render(&self) -> Result<()> {
         // Lock stdout avoiding multiple locks and unlocks
         // One lock per frame
         let mut out = stdout().lock();
 
-        // Find active workspace to render it
-        // Direct access (no get method) to the HashMap 
-        // as we know which workspace is active, 
-        // so access it directly
-        let ws = &self.workspaces[&self.active]; 
-        ws.render(&mut out)?;
+        Render::cursor_hide(&mut out)?;
+        
+        // Find active workspace and render it
+        self.get_active_workspace().render(&mut out)?;
         
         // Once all layers are render, flush
+        Render::cursor_show(&mut out)?;
         out.flush()?;
+    
         Ok(())
     }
 

@@ -1,5 +1,6 @@
 mod handler;
 mod key;
+pub mod render;
 
 use crossterm::{cursor::MoveTo, event::{poll, read}, execute, terminal::{Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode, size}};
 

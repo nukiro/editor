@@ -1,82 +1,34 @@
 use std::io::{Result, Write};
 
-use crossterm::{cursor::{Hide, MoveTo, Show}, queue, style::Print, terminal::{Clear, ClearType}};
-
-use crate::{editor::Size, workspace::{Buffer, BufferID}};
-
-#[derive(Debug)]
-struct Position {
-    x: u16,
-    y: u16,
-}
-
-impl Position {
-    fn zero() -> Self {
-        Self { x: 0, y: 0 }
-    }
-}
+use crate::{editor::Size, terminal::render::{Position, Render}, workspace::{Buffer, BufferID}};
 
 #[derive(Debug)]
 pub struct View {
     size: Size,
     cursor: Position,
     offset: u16,
-    pub buffer: BufferID,
+    margin: usize, 
+    pub active: BufferID,
 }
 
 impl View {
     fn default(width: u16, height: u16) -> Self {
-        Self { size: Size::new(width, height), cursor: Position::zero(), offset: 0, buffer: BufferID(0) }
+        Self { size: Size::new(width, height), cursor: Position::zero(), offset: 0, margin: 1, active: BufferID(0) }
     }
 
-    fn clear_line(out: &mut impl Write) -> Result<()> {
-        queue!(out, Clear(ClearType::CurrentLine))?;
-        Ok(())
+    fn get_active_buffer_id(&self) -> &BufferID {
+        &self.active
     }
 
-    fn cursor_hide(out: &mut impl Write) -> Result<()> {
-        queue!(out, Hide)?;
-        Ok(())
-    }
-
-    fn cursor_show(out: &mut impl Write) -> Result<()> {
-        queue!(out, Show)?;
-        Ok(())
-    }
-
-    fn cursor_move(out: &mut impl Write, to: &Position) -> Result<()> {
-        queue!(out, MoveTo(to.x, to.y))?;
-        Ok(())
-    }
-
-    fn cursor_move_to_line(out: &mut impl Write, to: u16) -> Result<()> {
-        queue!(out, MoveTo(0, to))?;
-        Ok(())
-    }
-
-    fn write_line(out: &mut impl Write, line: &String, n: usize) -> Result<()> {
-        // first line numbers (seven columns: two for margins, three reserved for numbers)
-        queue!(out, Print(format!("  {:>3}  ", n)))?; // for line numbers
-        queue!(out, Print(line))?;
-        Ok(())
-    }
-
-    pub fn render(&self, buffer: &Buffer, out: &mut impl Write) -> Result<()> {
+    fn render(&self, out: &mut impl Write, buffer: &Buffer) -> Result<()> {
         let start = usize::from(self.offset);
         let end = usize::from(self.offset + self.size.height);
 
-        View::cursor_hide(out)?;
-
         for (n, line) in buffer.text.iter().skip(start).take(end).enumerate() {
-            View::cursor_move_to_line(out, n as u16)?;
-            View::clear_line(out)?;
-            View::write_line(out, line, n)?;   
+            Render::write_line(out, line, n + self.margin)?;   
         }
 
-        View::cursor_move(out, &self.cursor)?;
-        View::cursor_show(out)?;
-
-        out.flush()?;
+        Render::cursor_move(out, &self.cursor)?;
 
         Ok(())
     }
@@ -95,5 +47,18 @@ pub struct Panel {
 impl Panel {
     pub fn default(width: u16, height: u16) -> Self {
         Self { size: Size::new(width, height), views: vec![View::default(width, height)], active: 0 }
+    }
+
+    fn get_active_view(&self) -> &View {
+        &self.views[self.active]
+    }
+
+    pub fn get_active_buffer(&self) -> &BufferID {
+        self.get_active_view().get_active_buffer_id()
+    }
+
+    pub fn render(&self, out: &mut impl Write, buffer: &Buffer) -> Result<()> {
+        self.get_active_view().render(out, buffer)?;
+        Ok(())
     }
 }
