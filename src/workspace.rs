@@ -12,12 +12,8 @@ pub struct Buffer {
 }
 
 impl Buffer {
-    pub fn default() -> Self {
-        Self { text: vec!["Open a new file".to_string()], path: PathBuf::new() }
-    }
-
-    pub fn background() -> Self {
-        Self { text: vec!["Welcome to the editor".to_string(), "This is the default Workspace".to_string()], path: PathBuf::new() }
+    pub fn new() -> Self {
+        Self { text: vec![], path: PathBuf::new() }
     }
 }
 
@@ -41,30 +37,30 @@ impl Workspace {
             root: PathBuf::new(), 
             title: "Default".to_string(),
             size: Size::new(width, height),
-            tick: Some(500), 
-            buffers: HashMap::from([(BufferID(0), Buffer::background())]), 
+            tick: Some(1000), 
+            buffers: HashMap::from([(BufferID(0), Buffer::new())]), 
             panels: HashMap::from([(PanelID(0), Panel::default(width, height))]),
             active: PanelID(0)
         }
     }
 
-    pub fn new(path: &str, title: String, width: u16, height: u16) -> Self {
-        Self { 
-            root: PathBuf::from(path), 
-            title,
-            size: Size::new(width, height),
-            tick: None,
-            buffers: HashMap::from([(BufferID(0), Buffer::default())]),
-            panels: HashMap::from([(PanelID(0), Panel::default(width, height))]),
-            active: PanelID(0)
-        }
-    }
+    // pub fn new(path: &str, title: String, width: u16, height: u16) -> Self {
+    //     Self { 
+    //         root: PathBuf::from(path), 
+    //         title,
+    //         size: Size::new(width, height),
+    //         tick: None,
+    //         buffers: HashMap::from([(BufferID(0), Buffer::default())]),
+    //         panels: HashMap::from([(PanelID(0), Panel::default(width, height))]),
+    //         active: PanelID(0)
+    //     }
+    // }
 
     pub fn tick(&self) -> Duration {
         if let Some(t) = self.tick {
             return Duration::from_millis(t);
         }
-        Duration::from_millis(1000)
+        Duration::from_millis(5000)
     }
 
     fn get_active_panel(&self) -> &Panel {

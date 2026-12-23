@@ -1,39 +1,6 @@
 use std::io::{Result, Write};
 
-use crate::{editor::Size, terminal::render::{Position, Render}, workspace::{Buffer, BufferID}};
-
-#[derive(Debug)]
-pub struct View {
-    size: Size,
-    cursor: Position,
-    offset: u16,
-    margin: usize, 
-    active: BufferID,
-}
-
-impl View {
-    fn default(width: u16, height: u16) -> Self {
-        Self { size: Size::new(width, height), cursor: Position::zero(), offset: 0, margin: 1, active: BufferID(0) }
-    }
-
-    fn get_active_buffer_id(&self) -> &BufferID {
-        &self.active
-    }
-
-    fn render(&self, out: &mut impl Write, buffer: &Buffer) -> Result<()> {
-        for (n, line) in buffer.text.iter()
-            .skip(self.offset as usize)
-            .take(self.size.height as usize)
-            .enumerate() 
-        {
-            Render::write_line(out, line, n + self.margin)?;   
-        }
-
-        Render::cursor_move(out, &self.cursor)?;
-
-        Ok(())
-    }
-}
+use crate::{editor::{Size, view::CodeView, renderer::Renderer}, terminal::render::{Position, Render}, workspace::{Buffer, BufferID}};
 
 #[derive(Debug, Eq, Hash, PartialEq)]
 pub struct PanelID(pub u32);
@@ -41,16 +8,16 @@ pub struct PanelID(pub u32);
 #[derive(Debug)]
 pub struct Panel {
     size: Size,
-    views: Vec<View>,
+    views: Vec<CodeView>,
     active: usize, // indicate active view within the panel 
 }
 
 impl Panel {
     pub fn default(width: u16, height: u16) -> Self {
-        Self { size: Size::new(width, height), views: vec![View::default(width, height)], active: 0 }
+        Self { size: Size::new(width, height), views: vec![CodeView::default(width, height)], active: 0 }
     }
 
-    fn get_active_view(&self) -> &View {
+    fn get_active_view(&self) -> &CodeView {
         &self.views[self.active]
     }
 

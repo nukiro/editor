@@ -1,4 +1,6 @@
+mod renderer;
 pub mod panel;
+mod view;
 pub mod action;
 
 use std::{collections::HashMap, io::stdout};
@@ -41,7 +43,7 @@ impl Size {
 pub struct Editor {
     config: Config,
     size: Size,
-    logger: Logger,
+    pub logger: Logger,
     workspaces: HashMap<WorkspaceID, Workspace>,
     active: WorkspaceID
 }
@@ -68,6 +70,10 @@ impl Editor {
         // Direct access (no get method) to the HashMap 
         // as we know which workspace is active
         &self.workspaces[&self.active]
+    }
+
+    pub fn get_active_workspace_id(&self) -> &WorkspaceID {
+        &self.active
     }
 
     pub fn render(&self) -> Result<()> {

@@ -4,7 +4,7 @@ pub mod render;
 
 use crossterm::{cursor::MoveTo, event::{poll, read}, execute, terminal::{Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode, size}};
 
-use crate::editor::{Editor, action::Action};
+use crate::{editor::{Editor, action::Action}, workspace::WorkspaceID};
 use crate::terminal::handler::Handler;
 
 use std::{io::{Result, stdout}, time::Duration};
@@ -39,8 +39,16 @@ impl Terminal {
         editor.render()?;
 
         'main: loop {
-            // Check every n ms if there is something, if nothing continue
-            if !poll(editor.get_active_workspace().tick())? { continue; }
+            // Check every n ms if there is something
+            if !poll(editor.get_active_workspace().tick())? { 
+                match editor.get_active_workspace_id() {
+                    WorkspaceID(0) => {
+                        editor.render()?;
+                        continue;
+                    }
+                    _ => continue
+                }
+            }
             
             // If there are, process them until there is nothing in the queue
             loop {
