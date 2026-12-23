@@ -21,10 +21,9 @@ impl View {
     }
 
     fn render(&self, out: &mut impl Write, buffer: &Buffer) -> Result<()> {
-        let start = usize::from(self.offset);
-        let end = usize::from(self.offset + self.size.height);
-
-        for (n, line) in buffer.text.iter().skip(start).take(end).enumerate() {
+        for (n, line) in buffer.text.iter()
+            .skip(self.offset as usize).take(self.size.height as usize).enumerate() 
+        {
             Render::write_line(out, line, n + self.margin)?;   
         }
 
