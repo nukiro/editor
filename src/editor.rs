@@ -39,7 +39,7 @@ impl Size {
 
 pub struct Editor {
     config: Config,
-    pub size: Size,
+    size: Size,
     pub logger: Logger,
     pub workspaces: HashMap<WorkspaceID, Workspace>,
     pub active: WorkspaceID
@@ -48,8 +48,8 @@ pub struct Editor {
 impl Editor {
     pub fn new() -> Result<Editor> {
         let config = Config::dev();
-        let logger = Logger::new(&config)?;
         let size = Size::from_tuple(Terminal::size()?);
+        let logger = Logger::new(&config)?;
         let workspaces = HashMap::from(
                 [(WorkspaceID(0), Workspace::default(size.width, size.height))]
             ); 
@@ -80,14 +80,9 @@ impl Editor {
         Ok(())
     }
 
-    pub fn command(&mut self, action: Action) -> Result<()> {
-        self.logger.write_event(format!("Command: {action:?}"))?;
+    // pub fn command(&mut self, action: Action) -> Result<()> {
+    //     self.logger.write_event(format!("Command: {action:?}"))?;
 
-        Ok(())
-    }
-
-    fn open_workspace(&mut self, path: &str) -> Result<()> {
-        self.workspaces.insert(WorkspaceID(1), Workspace::new(path, "Main".to_string(), self.size.width, self.size.height));
-        Ok(())
-    }
+    //     Ok(())
+    // }
 }

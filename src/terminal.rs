@@ -37,42 +37,21 @@ impl Terminal {
         // Render the active workspace before the loop
         editor.render()?;
 
-        loop {
-            // poll() wakes the sleepy thread even n milliseconds. 
-            // Returns true if there is an event to handle.
-            // Returns false if there is nothing to handle.
-            if poll(Duration::from_millis(1000))? {
-                let action = Handler::handle(read()?);
-
-                // First check if the user wants to quit the editor
-                if matches!(action, Action::Quit) {
-                    editor.logger.write_event("Quitting the editor")?;
-                    // Break the repl loop to quit editor
-                    break;
+        'main: loop {
+            // Check every n ms if there is something, if nothing continue
+            if !poll(Duration::from_millis(1000))? { continue; }
+            // If there are, process them until there is nothing in the queue
+            loop {
+                // Process the event
+                match Handler::handle(read()?) {
+                    Action::Quit => break 'main,
+                    Action::Void => {}
+                    // action => editor.command(action)?,
                 }
-                // then send the event to the editor to perform the command
-                if action == Action::Void { continue; }
-                editor.command(action)?;
-
-
-                // Get all queue events if there is any, handle and perform them
-                while poll(Duration::ZERO)? {
-                    let action = Handler::handle(read()?);                 
-                    
-                    // First check if the user wants to quit the editor
-                    if matches!(action, Action::Quit) {
-                        editor.logger.write_event("Quitting the editor")?;
-                        // Break the repl loop to quit editor
-                        break;
-                    }
-                    // then send the event to the editor to perform the command
-                    if action == Action::Void { continue; }
-                    editor.command(action)?;
-                }
-    
-                editor.render()?;
-                
+                // Break if there is nothing more to process
+                if !poll(Duration::ZERO)? { break; }
             }
+            editor.render()?;
         }
 
         Ok(())
