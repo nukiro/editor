@@ -8,7 +8,7 @@ pub struct View {
     cursor: Position,
     offset: u16,
     margin: usize, 
-    pub active: BufferID,
+    active: BufferID,
 }
 
 impl View {
@@ -22,7 +22,9 @@ impl View {
 
     fn render(&self, out: &mut impl Write, buffer: &Buffer) -> Result<()> {
         for (n, line) in buffer.text.iter()
-            .skip(self.offset as usize).take(self.size.height as usize).enumerate() 
+            .skip(self.offset as usize)
+            .take(self.size.height as usize)
+            .enumerate() 
         {
             Render::write_line(out, line, n + self.margin)?;   
         }
@@ -39,8 +41,8 @@ pub struct PanelID(pub u32);
 #[derive(Debug)]
 pub struct Panel {
     size: Size,
-    pub views: Vec<View>,
-    pub active: usize, // indicate active view within the panel 
+    views: Vec<View>,
+    active: usize, // indicate active view within the panel 
 }
 
 impl Panel {

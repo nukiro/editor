@@ -41,9 +41,9 @@ impl Size {
 pub struct Editor {
     config: Config,
     size: Size,
-    pub logger: Logger,
-    pub workspaces: HashMap<WorkspaceID, Workspace>,
-    pub active: WorkspaceID
+    logger: Logger,
+    workspaces: HashMap<WorkspaceID, Workspace>,
+    active: WorkspaceID
 }
 
 impl Editor {
@@ -64,7 +64,7 @@ impl Editor {
         })
     }
 
-    fn get_active_workspace(&self) -> &Workspace {
+    pub fn get_active_workspace(&self) -> &Workspace {
         // Direct access (no get method) to the HashMap 
         // as we know which workspace is active
         &self.workspaces[&self.active]

@@ -11,10 +11,6 @@ impl Position {
     pub fn zero() -> Self {
         Self { x: 0, y: 0 }
     }
-
-    pub fn initial(margin: u16) -> Self {
-        Self { x: 0, y: margin }
-    }
 }
 
 pub struct Render {}

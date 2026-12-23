@@ -40,7 +40,8 @@ impl Terminal {
 
         'main: loop {
             // Check every n ms if there is something, if nothing continue
-            if !poll(Duration::from_millis(1000))? { continue; }
+            if !poll(editor.get_active_workspace().tick())? { continue; }
+            
             // If there are, process them until there is nothing in the queue
             loop {
                 // Process the event
@@ -52,6 +53,8 @@ impl Terminal {
                 // Break if there is nothing more to process
                 if !poll(Duration::ZERO)? { break; }
             }
+
+            // Render once after all events are handled
             editor.render()?;
         }
 

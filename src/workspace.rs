@@ -1,4 +1,4 @@
-use std::{collections::HashMap, io::{Result, Write}, path::PathBuf};
+use std::{collections::HashMap, io::{Result, Write}, path::PathBuf, time::Duration};
 
 use crate::{editor::{Size, panel::{Panel, PanelID}}, terminal::render::Render};
 
@@ -18,7 +18,6 @@ impl Buffer {
 
     pub fn background() -> Self {
         Self { text: vec!["Welcome to the editor".to_string(), "This is the default Workspace".to_string()], path: PathBuf::new() }
-        // Self { text: vec![], path: PathBuf::new() }
     }
 }
 
@@ -30,6 +29,7 @@ pub struct Workspace {
     root: PathBuf,
     title: String,
     size: Size,
+    tick: Option<u64>,
     pub buffers: HashMap<BufferID, Buffer>,
     pub panels: HashMap<PanelID, Panel>,
     pub active: PanelID,
@@ -40,7 +40,8 @@ impl Workspace {
         Self { 
             root: PathBuf::new(), 
             title: "Default".to_string(),
-            size: Size::new(width, height), 
+            size: Size::new(width, height),
+            tick: Some(500), 
             buffers: HashMap::from([(BufferID(0), Buffer::background())]), 
             panels: HashMap::from([(PanelID(0), Panel::default(width, height))]),
             active: PanelID(0)
@@ -52,10 +53,18 @@ impl Workspace {
             root: PathBuf::from(path), 
             title,
             size: Size::new(width, height),
+            tick: None,
             buffers: HashMap::from([(BufferID(0), Buffer::default())]),
             panels: HashMap::from([(PanelID(0), Panel::default(width, height))]),
             active: PanelID(0)
         }
+    }
+
+    pub fn tick(&self) -> Duration {
+        if let Some(t) = self.tick {
+            return Duration::from_millis(t);
+        }
+        Duration::from_millis(1000)
     }
 
     fn get_active_panel(&self) -> &Panel {
