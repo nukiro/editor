@@ -1,7 +1,7 @@
 mod handler;
 mod key;
 
-use crossterm::{cursor::MoveTo, event::{poll, read}, execute, terminal::{Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode}};
+use crossterm::{cursor::MoveTo, event::{poll, read}, execute, terminal::{Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode, size}};
 
 use crate::editor::{Editor, action::Action};
 use crate::terminal::handler::Handler;
@@ -11,6 +11,10 @@ use std::{io::{Result, stdout}, time::Duration};
 pub struct Terminal {}
 
 impl Terminal {
+    pub fn size() -> Result<(u16, u16)> {
+        size()
+    }
+
     pub fn open() -> Result<()> {
         enable_raw_mode()?;
 
@@ -30,7 +34,8 @@ impl Terminal {
     }
 
     pub fn repl(mut editor: Editor) -> Result<()> {
-        // self.view.render()?;
+        // Render the active workspace before the loop
+        editor.render()?;
 
         loop {
             // poll() wakes the sleepy thread even n milliseconds. 
@@ -65,7 +70,7 @@ impl Terminal {
                     editor.command(action)?;
                 }
     
-                // self.view.render()?;
+                editor.render()?;
                 
             }
         }
