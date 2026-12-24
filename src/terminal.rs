@@ -4,7 +4,7 @@ pub mod render;
 
 use crossterm::{cursor::MoveTo, event::{poll, read}, execute, terminal::{Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode, size}};
 
-use crate::{editor::{Editor, action::Action}, workspace::WorkspaceID};
+use crate::editor::{Editor, action::Action, workspace::WorkspaceID};
 use crate::terminal::handler::Handler;
 
 use std::{io::{Result, stdout}, time::Duration};
@@ -36,14 +36,14 @@ impl Terminal {
 
     pub fn repl(mut editor: Editor) -> Result<()> {
         // Render the active workspace before the loop
-        editor.render()?;
+        editor.print()?;
 
         'main: loop {
             // Check every n ms if there is something
             if !poll(editor.get_active_workspace().tick())? { 
                 match editor.get_active_workspace_id() {
                     WorkspaceID(0) => {
-                        editor.render()?;
+                        editor.print()?;
                         continue;
                     }
                     _ => continue
@@ -63,7 +63,7 @@ impl Terminal {
             }
 
             // Render once after all events are handled
-            editor.render()?;
+            editor.print()?;
         }
 
         Ok(())

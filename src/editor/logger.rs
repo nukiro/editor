@@ -4,7 +4,7 @@ use std::io::Write;
 use std::io::Result;
 use std::fmt::Display;
 
-use crate::editor::Config;
+use crate::editor::config::Config;
 
 
 pub enum LogLevel {

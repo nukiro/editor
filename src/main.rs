@@ -1,6 +1,4 @@
 mod editor;
-mod logger;
-mod workspace;
 mod terminal;
 
 use crate::editor::Editor;

@@ -1,30 +1,13 @@
 use std::{collections::HashMap, io::{Result, Write}, path::PathBuf, time::Duration};
 
-use crate::{editor::{Size, panel::{Panel, PanelID}}, terminal::render::Render};
+use crate::editor::{buffer::{Buffer, BufferID}, panel::{Panel, PanelID}, renderer::Renderer, view::{BaseView, View}};
 
-#[derive(Debug, Eq, Hash, PartialEq)]
-pub struct BufferID(pub u32);
-
-#[derive(Debug)]
-pub struct Buffer {
-    pub text: Vec<String>,
-    path: PathBuf,
-}
-
-impl Buffer {
-    pub fn new() -> Self {
-        Self { text: vec![], path: PathBuf::new() }
-    }
-}
-
-#[derive(Debug, Eq, Hash, PartialEq)]
+#[derive(Eq, Hash, PartialEq)]
 pub struct WorkspaceID(pub u8);
 
-#[derive(Debug)]
 pub struct Workspace {
     root: PathBuf,
     title: String,
-    size: Size,
     tick: Option<u64>,
     pub buffers: HashMap<BufferID, Buffer>,
     pub panels: HashMap<PanelID, Panel>,
@@ -32,14 +15,13 @@ pub struct Workspace {
 }
 
 impl Workspace {
-    pub fn default(width: u16, height: u16) -> Self {
+    pub fn default() -> Self {
         Self { 
             root: PathBuf::new(), 
             title: "Default".to_string(),
-            size: Size::new(width, height),
             tick: Some(1000), 
             buffers: HashMap::from([(BufferID(0), Buffer::new())]), 
-            panels: HashMap::from([(PanelID(0), Panel::default(width, height))]),
+            panels: HashMap::from([(PanelID(0), Panel::new(View::Base(BaseView::new())))]),
             active: PanelID(0)
         }
     }
@@ -71,14 +53,18 @@ impl Workspace {
         &self.buffers[id]
     }
 
-    pub fn render(&self, out: &mut impl Write) -> Result<()> {
-        Render::write_line(out, &self.title, 0)?;
+}
 
+impl Renderer for Workspace {
+    fn render(&self, out: &mut impl Write, _: Option<&Buffer>) -> Result<()> {
+        // Render::write_line(out, &self.title, 0)?;
+    
         let panel = self.get_active_panel();
-        let buffer = self.get_buffer(panel.get_active_buffer());
-
-        panel.render(out, buffer)?;
-
+        let view = panel.get_active_view();
+        let buffer = self.get_buffer(view.get_buffer_id());
+    
+        panel.render(out, Some(buffer))?;
+    
         Ok(())
     }
 }
