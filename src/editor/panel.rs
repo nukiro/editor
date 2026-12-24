@@ -1,4 +1,4 @@
-use std::io::{Result, Write};
+use std::{io::{Result, Write}, time::Instant};
 
 use crate::editor::{buffer::Buffer, view::{HomeView, LandingView, View}};
 use crate::editor::renderer::Renderer;
@@ -38,8 +38,8 @@ impl Panel {
 }
 
 impl Renderer for Panel {
-    fn render(&self, out: &mut impl Write, buffer: Option<&Buffer>) -> Result<()> {
-        self.get_active_view().render(out, buffer)?;
+    fn render(&self, out: &mut impl Write, buffer: Option<&Buffer>, instant: &Instant) -> Result<()> {
+        self.get_active_view().render(out, buffer, instant)?;
         Ok(())
     }
 }

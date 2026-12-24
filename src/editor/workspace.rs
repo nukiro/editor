@@ -1,4 +1,4 @@
-use std::{collections::HashMap, io::{Result, Write}, path::PathBuf, time::Duration};
+use std::{collections::HashMap, io::{Result, Write}, path::PathBuf, time::{Duration, Instant}};
 
 use crate::{editor::{buffer::{Buffer, BufferID}, panel::{Panel, PanelID}, renderer::Renderer, view::{BaseView, View}}, terminal::render::Render};
 
@@ -31,7 +31,7 @@ impl Workspace {
                 id, 
                 root: None, 
                 title: None,
-                tick: Some(500), 
+                tick: Some(16), 
                 buffers: None, 
                 active: p.0,
                 panels: HashMap::from([p]),
@@ -90,13 +90,13 @@ impl Workspace {
 }
 
 impl Renderer for Workspace {
-    fn render(&self, out: &mut impl Write, _: Option<&Buffer>) -> Result<()> {
+    fn render(&self, out: &mut impl Write, _: Option<&Buffer>, instant: &Instant) -> Result<()> {
         let panel = self.get_active_panel();
         let view = panel.get_active_view();
 
         // Only for landing workspace
         if self.id == WorkspaceID(-1) {
-            panel.render(out, None)?;
+            panel.render(out, None, instant)?;
             return Ok(());
         }
 
@@ -109,11 +109,11 @@ impl Renderer for Workspace {
 
         if let Some(b) = view.get_buffer_id() {
             let buffer = self.get_buffer(b);
-            panel.render(out, Some(buffer))?;
+            panel.render(out, Some(buffer), instant)?;
             return Ok(());
         }
     
-        panel.render(out, None)?;
+        panel.render(out, None, instant)?;
     
         Ok(())
     }

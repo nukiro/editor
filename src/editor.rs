@@ -53,9 +53,6 @@ impl Editor {
     }
 
     pub fn print(&mut self) -> Result<()> {
-        let i = self.start.elapsed().as_secs() as usize % 4;
-        self.logger.write_info(i)?;
-        self.logger.write_info(self.start.elapsed().as_secs())?;
         // Lock stdout avoiding multiple locks and unlocks
         // One lock per frame
         let mut out = stdout().lock();
@@ -63,7 +60,7 @@ impl Editor {
         Render::cursor_hide(&mut out)?;
         
         // Find active workspace and render it
-        self.get_active_workspace().render(&mut out, None)?;
+        self.get_active_workspace().render(&mut out, None, &self.start)?;
         
         // Once all layers are render, flush
         Render::cursor_show(&mut out)?;

@@ -1,5 +1,5 @@
 use std::io::{Result, Write};
-use crossterm::{cursor::{Hide, MoveTo, Show}, queue, style::Print, terminal::{Clear, ClearType}};
+use crossterm::{cursor::{Hide, MoveTo, Show}, queue, style::Print, terminal::{BeginSynchronizedUpdate, Clear, ClearType, EndSynchronizedUpdate}};
 
 #[derive(Debug)]
 pub struct Position {
@@ -54,6 +54,15 @@ impl Render {
         // first line numbers (seven columns: two for margins, three reserved for numbers)
         queue!(out, Print(format!("  {:>3}  ", n)))?; // for line numbers
         queue!(out, Print(line))?;
+        Ok(())
+    }
+
+    pub fn animate(out: &mut impl Write, character: char, n: usize) -> Result<()> {
+        Render::go_to_line(out, n as u16)?;
+        Render::clear_line(out)?;
+        queue!(out, BeginSynchronizedUpdate)?;
+        queue!(out, Print(character))?;
+        queue!(out, EndSynchronizedUpdate)?;
         Ok(())
     }
 }

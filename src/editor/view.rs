@@ -1,4 +1,4 @@
-use std::io::{Result, Write};
+use std::{io::{Result, Write}, time::Instant};
 
 use crate::{editor::{buffer::{Buffer, BufferID}, renderer::Renderer}, terminal::render::{Position, Render}};
 
@@ -21,11 +21,11 @@ impl View {
 }
 
 impl Renderer for View {
-    fn render(&self, out: &mut impl Write, buffer: Option<&Buffer>) -> Result<()> {
+    fn render(&self, out: &mut impl Write, buffer: Option<&Buffer>, instant: &Instant) -> Result<()> {
         match self {
-            View::Base(v) => v.render(out, buffer),
-            View::Landing(v) => v.render(out, buffer),
-            View::Home(v) => v.render(out, buffer),
+            View::Base(v) => v.render(out, buffer, instant),
+            View::Landing(v) => v.render(out, buffer, instant),
+            View::Home(v) => v.render(out, buffer, instant),
         }
     }
 }
@@ -52,7 +52,7 @@ impl BaseView {
 }
 
 impl Renderer for BaseView {
-    fn render(&self, out: &mut impl Write, buffer: Option<&Buffer>) -> Result<()> {
+    fn render(&self, out: &mut impl Write, buffer: Option<&Buffer>, _: &Instant) -> Result<()> {
         if let Some(buff) = buffer {
             for (n, line) in buff.text.iter().enumerate() {
                 Render::write(out, line, n)?;   
@@ -75,8 +75,11 @@ impl LandingView {
 }
 
 impl Renderer for LandingView {
-    fn render(&self, out: &mut impl Write, _: Option<&Buffer>) -> Result<()> {
-        Render::write(out, &"Welcome".to_string(), 0)?;
+    fn render(&self, out: &mut impl Write, _: Option<&Buffer>, instant: &Instant) -> Result<()> {
+        let spinner = ['|', '/', '-', '\\'];
+        let i = (instant.elapsed().as_millis() / 100) as usize % spinner.len();
+        Render::animate(out, spinner[i], 0)?;
+        Render::write(out, &"Welcome".to_string(), 1)?;
         Ok(()) 
     }
 }
@@ -92,7 +95,7 @@ impl HomeView {
 }
 
 impl Renderer for HomeView {
-    fn render(&self, out: &mut impl Write, _: Option<&Buffer>) -> Result<()> {
+    fn render(&self, out: &mut impl Write, _: Option<&Buffer>, _: &Instant) -> Result<()> {
         Render::write(out, &"Open a workspace".to_string(), MARGIN)?;
         Render::write(out, &"Open a file".to_string(), MARGIN + 1)?;
         Ok(()) 
