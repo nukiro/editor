@@ -1,6 +1,6 @@
 use std::io::{Result, Write};
 
-use crate::editor::{buffer::Buffer, view::{BaseView, View}};
+use crate::editor::{buffer::Buffer, view::{HomeView, LandingView, View}};
 use crate::editor::renderer::Renderer;
 
 #[derive(Debug, Eq, Hash, PartialEq, Clone, Copy)]
@@ -18,10 +18,17 @@ pub struct Panel {
 }
 
 impl Panel {
+    pub fn landing() -> (PanelID, Self) {
+        (
+            PanelID::zero(), 
+            Self { views: vec![View::Landing(LandingView::new()).into()], active: 0 }
+        )
+    }
+
     pub fn zero() -> (PanelID, Self) {
         (
             PanelID::zero(), 
-            Self { views: vec![View::Base(BaseView::new()).into()], active: 0 }
+            Self { views: vec![View::Home(HomeView::new()).into()], active: 0 }
         )
     }
 

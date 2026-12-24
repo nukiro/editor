@@ -42,7 +42,7 @@ impl Terminal {
             // Check every n ms if there is something
             if !poll(editor.get_active_workspace().tick())? { 
                 match editor.get_active_workspace_id() {
-                    WorkspaceID(0) => {
+                    WorkspaceID(-1) => {
                         editor.print()?;
                         continue;
                     }

@@ -2,14 +2,20 @@ use std::io::{Result, Write};
 
 use crate::{editor::{buffer::{Buffer, BufferID}, renderer::Renderer}, terminal::render::{Position, Render}};
 
+const MARGIN: usize = 1;
+
 pub enum View {
-    Base(BaseView)
+    Base(BaseView),
+    Landing(LandingView),
+    Home(HomeView),
 }
 
 impl View {
     pub fn get_buffer_id(&self) -> Option<&BufferID> {
         match self {
-            View::Base(v) => v.get_buffer_id()
+            View::Base(v) => v.get_buffer_id(),
+            View::Landing(v) => v.base.get_buffer_id(),
+            View::Home(v) => v.base.get_buffer_id(),
         }
     }
 }
@@ -17,7 +23,9 @@ impl View {
 impl Renderer for View {
     fn render(&self, out: &mut impl Write, buffer: Option<&Buffer>) -> Result<()> {
         match self {
-            View::Base(v) => v.render(out, buffer)
+            View::Base(v) => v.render(out, buffer),
+            View::Landing(v) => v.render(out, buffer),
+            View::Home(v) => v.render(out, buffer),
         }
     }
 }
@@ -47,12 +55,47 @@ impl Renderer for BaseView {
     fn render(&self, out: &mut impl Write, buffer: Option<&Buffer>) -> Result<()> {
         if let Some(buff) = buffer {
             for (n, line) in buff.text.iter().enumerate() {
-                Render::write_line(out, line, n)?;   
+                Render::write(out, line, n)?;   
             }
             Render::cursor_move(out, &self.cursor)?;
         }
 
         Ok(())
+    }
+}
+
+pub struct LandingView {
+    base: BaseView,
+}
+
+impl LandingView {
+    pub fn new() -> Self {
+        Self { base: BaseView::new() }
+    }
+}
+
+impl Renderer for LandingView {
+    fn render(&self, out: &mut impl Write, _: Option<&Buffer>) -> Result<()> {
+        Render::write(out, &"Welcome".to_string(), 0)?;
+        Ok(()) 
+    }
+}
+
+pub struct HomeView {
+    base: BaseView,
+}
+
+impl HomeView {
+    pub fn new() -> Self {
+        Self { base: BaseView::new() }
+    }
+}
+
+impl Renderer for HomeView {
+    fn render(&self, out: &mut impl Write, _: Option<&Buffer>) -> Result<()> {
+        Render::write(out, &"Open a workspace".to_string(), MARGIN)?;
+        Render::write(out, &"Open a file".to_string(), MARGIN + 1)?;
+        Ok(()) 
     }
 }
 

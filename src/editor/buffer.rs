@@ -7,9 +7,3 @@ pub struct Buffer {
     pub text: Vec<String>,
     path: Option<PathBuf>,
 }
-
-impl Buffer {
-    pub fn zero() -> Self {
-        Self { text: vec![], path: None }
-    }
-}

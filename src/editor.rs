@@ -7,6 +7,7 @@ mod buffer;
 mod config;
 mod logger;
 
+use std::time::Instant;
 use std::{collections::HashMap, io::stdout};
 use std::io::{Result, Write};
 
@@ -17,6 +18,7 @@ use crate::terminal::render::Render;
 use crate::editor::renderer::Renderer;
 
 pub struct Editor {
+    start: Instant,
     config: Config,
     logger: Logger,
     workspaces: HashMap<WorkspaceID, Workspace>,
@@ -28,13 +30,15 @@ impl Editor {
         let config = Config::dev();
         let logger = Logger::new(&config)?;
 
-        let ws = Workspace::zero();
+        let ws_landing = Workspace::landing();
+        let ws_zero = Workspace::zero();
 
         Ok(Editor { 
+            start: Instant::now(),
             config,
             logger,
-            active: ws.0,
-            workspaces: HashMap::from([ws]),
+            active: ws_landing.0,
+            workspaces: HashMap::from([ws_landing, ws_zero]),
         })
     }
 
@@ -48,7 +52,10 @@ impl Editor {
         &self.active
     }
 
-    pub fn print(&self) -> Result<()> {
+    pub fn print(&mut self) -> Result<()> {
+        let i = self.start.elapsed().as_secs() as usize % 4;
+        self.logger.write_info(i)?;
+        self.logger.write_info(self.start.elapsed().as_secs())?;
         // Lock stdout avoiding multiple locks and unlocks
         // One lock per frame
         let mut out = stdout().lock();

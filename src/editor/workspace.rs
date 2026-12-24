@@ -3,19 +3,13 @@ use std::{collections::HashMap, io::{Result, Write}, path::PathBuf, time::Durati
 use crate::{editor::{buffer::{Buffer, BufferID}, panel::{Panel, PanelID}, renderer::Renderer, view::{BaseView, View}}, terminal::render::Render};
 
 #[derive(Eq, Hash, PartialEq, Clone, Copy)]
-pub struct WorkspaceID(pub u8);
+pub struct WorkspaceID(pub i8);
 
 impl WorkspaceID {
     fn label(&self) -> String {
         format!("Workspace {}", self.0)
     }
 }
-
-// impl fmt::Display for WorkspaceID {
-//     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-//         write!(f, "Workspace: {}", self)
-//     }
-// }
 
 pub struct Workspace {
     id: WorkspaceID,
@@ -28,6 +22,23 @@ pub struct Workspace {
 }
 
 impl Workspace {
+    pub fn landing() -> (WorkspaceID, Self) {
+        let p = Panel::landing();
+        let id = WorkspaceID(-1);
+        (
+            id,
+            Self { 
+                id, 
+                root: None, 
+                title: None,
+                tick: Some(500), 
+                buffers: None, 
+                active: p.0,
+                panels: HashMap::from([p]),
+            }
+        )
+    }
+
     pub fn zero() -> (WorkspaceID, Self) {
         let p = Panel::zero();
         let id = WorkspaceID(0);
@@ -80,14 +91,21 @@ impl Workspace {
 
 impl Renderer for Workspace {
     fn render(&self, out: &mut impl Write, _: Option<&Buffer>) -> Result<()> {
+        let panel = self.get_active_panel();
+        let view = panel.get_active_view();
+
+        // Only for landing workspace
+        if self.id == WorkspaceID(-1) {
+            panel.render(out, None)?;
+            return Ok(());
+        }
+
+        // For the rest workspaces
         if let Some(title) = &self.title {
             Render::write(out, title, 0)?;
         } else {
             Render::write(out, &self.id.label(), 0)?;
         }
-
-        let panel = self.get_active_panel();
-        let view = panel.get_active_view();
 
         if let Some(b) = view.get_buffer_id() {
             let buffer = self.get_buffer(b);
