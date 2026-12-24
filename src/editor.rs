@@ -18,7 +18,7 @@ use crate::editor::renderer::Renderer;
 
 pub struct Editor {
     config: Config,
-    pub logger: Logger,
+    logger: Logger,
     workspaces: HashMap<WorkspaceID, Workspace>,
     active: WorkspaceID
 }
@@ -27,15 +27,14 @@ impl Editor {
     pub fn new() -> Result<Editor> {
         let config = Config::dev();
         let logger = Logger::new(&config)?;
-        let workspaces = HashMap::from(
-                [(WorkspaceID(0), Workspace::default())]
-            ); 
+
+        let ws = Workspace::zero();
 
         Ok(Editor { 
             config,
             logger,
-            workspaces,
-            active: WorkspaceID(0), 
+            active: ws.0,
+            workspaces: HashMap::from([ws]),
         })
     }
 

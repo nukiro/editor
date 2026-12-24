@@ -1,10 +1,16 @@
 use std::io::{Result, Write};
 
-use crate::{editor::{buffer::Buffer, view::View}, terminal::render::{Position, Render}};
+use crate::editor::{buffer::Buffer, view::{BaseView, View}};
 use crate::editor::renderer::Renderer;
 
-#[derive(Debug, Eq, Hash, PartialEq)]
+#[derive(Debug, Eq, Hash, PartialEq, Clone, Copy)]
 pub struct PanelID(pub u32);
+
+impl PanelID {
+    fn zero() -> Self {
+        PanelID(0)
+    }
+}
 
 pub struct Panel {
     views: Vec<View>,
@@ -12,8 +18,11 @@ pub struct Panel {
 }
 
 impl Panel {
-    pub fn new(view: impl Into<View>) -> Self {
-        Self { views: vec![view.into()], active: 0 }
+    pub fn zero() -> (PanelID, Self) {
+        (
+            PanelID::zero(), 
+            Self { views: vec![View::Base(BaseView::new()).into()], active: 0 }
+        )
     }
 
     pub fn get_active_view(&self) -> &View {

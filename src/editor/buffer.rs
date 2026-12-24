@@ -5,11 +5,11 @@ pub struct BufferID(pub u32);
 
 pub struct Buffer {
     pub text: Vec<String>,
-    path: PathBuf,
+    path: Option<PathBuf>,
 }
 
 impl Buffer {
-    pub fn new() -> Self {
-        Self { text: vec![], path: PathBuf::new() }
+    pub fn zero() -> Self {
+        Self { text: vec![], path: None }
     }
 }

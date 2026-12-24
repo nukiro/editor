@@ -41,6 +41,13 @@ impl Render {
         Ok(())
     }
 
+    pub fn write(out: &mut impl Write, line: &String, n: usize) -> Result<()> {
+        Render::go_to_line(out, n as u16)?;
+        Render::clear_line(out)?;
+        queue!(out, Print(line))?;
+        Ok(())
+    }
+
     pub fn write_line(out: &mut impl Write, line: &String, n: usize) -> Result<()> {
         Render::go_to_line(out, n as u16)?;
         Render::clear_line(out)?;

@@ -7,7 +7,7 @@ pub enum View {
 }
 
 impl View {
-    pub fn get_buffer_id(&self) -> &BufferID {
+    pub fn get_buffer_id(&self) -> Option<&BufferID> {
         match self {
             View::Base(v) => v.get_buffer_id()
         }
@@ -30,16 +30,16 @@ impl From<BaseView> for View {
 
 pub struct BaseView {
     cursor: Position,
-    active: BufferID,
+    active: Option<BufferID>,
 }
 
 impl BaseView {
     pub fn new() -> Self {
-        Self { cursor: Position::zero(), active: BufferID(0) }
+        Self { cursor: Position::zero(), active: None }
     }
 
-    fn get_buffer_id(&self) -> &BufferID {
-        &self.active
+    fn get_buffer_id(&self) -> Option<&BufferID> {
+        self.active.as_ref()
     }
 }
 
