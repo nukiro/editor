@@ -16,6 +16,16 @@ impl Position {
 pub struct Render {}
 
 impl Render {
+    pub fn begin_sync(out: &mut impl Write) -> Result<()> {
+        queue!(out, BeginSynchronizedUpdate)?;
+        Ok(())
+    }
+
+    pub fn end_sync(out: &mut impl Write) -> Result<()> {
+        queue!(out, EndSynchronizedUpdate)?;
+        Ok(())
+    }
+
     pub fn cursor_hide(out: &mut impl Write) -> Result<()> {
         queue!(out, Hide)?;
         Ok(())
@@ -60,9 +70,7 @@ impl Render {
     pub fn animate(out: &mut impl Write, character: char, n: usize) -> Result<()> {
         Render::go_to_line(out, n as u16)?;
         Render::clear_line(out)?;
-        queue!(out, BeginSynchronizedUpdate)?;
         queue!(out, Print(character))?;
-        queue!(out, EndSynchronizedUpdate)?;
         Ok(())
     }
 }

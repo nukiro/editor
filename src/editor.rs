@@ -57,6 +57,9 @@ impl Editor {
         // One lock per frame
         let mut out = stdout().lock();
 
+        // Begin sync to print everything at once
+        Render::begin_sync(&mut out)?;
+
         Render::cursor_hide(&mut out)?;
         
         // Find active workspace and render it
@@ -64,6 +67,8 @@ impl Editor {
         
         // Once all layers are render, flush
         Render::cursor_show(&mut out)?;
+
+        Render::end_sync(&mut out)?;
         out.flush()?;
     
         Ok(())
